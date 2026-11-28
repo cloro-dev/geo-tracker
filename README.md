@@ -16,9 +16,9 @@ Free tier all the way through.
 ---
 
 Configure prompts once. geo-tracker runs them on a schedule against
-ChatGPT, Gemini, Google AI Mode, Bing AI Mode, Google Search, Google News
-and Bing Search through the [cloro API](https://cloro.dev), and stores
-every raw response in your own Postgres.
+ChatGPT, Gemini, Google AI Mode, Bing AI Mode, Meta AI, Google Search,
+Google News and Bing Search through the [cloro API](https://cloro.dev), and
+stores every raw response in your own Postgres.
 
 **Built to be driven by an agent, not by a dashboard.** There is no UI to
 click. Every capability is an MCP tool and a REST endpoint, so your agent
@@ -49,10 +49,10 @@ cloro finishes the scrape ──────────┴──► POST /api/w
 ## What is geo-tracker by cloro?
 
 geo-tracker by cloro is a free, open-source (MIT) AI visibility tracker that
-you host yourself. It sends your prompts to ChatGPT, Gemini, Google AI Mode
-and Bing AI Mode on a schedule, stores every answer in your own Postgres, and
-records which brands each answer names and which pages it cites. You pay only
-for the scrapes, in [cloro](https://cloro.dev) credits.
+you host yourself. It sends your prompts to ChatGPT, Gemini, Google AI Mode,
+Bing AI Mode and Meta AI on a schedule, stores every answer in your own
+Postgres, and records which brands each answer names and which pages it
+cites. You pay only for the scrapes, in [cloro](https://cloro.dev) credits.
 
 ### Which tool can I use to track AI search visibility?
 
@@ -70,14 +70,14 @@ geo-tracker by cloro is one. It is MIT-licensed and you run it on your own
 Vercel and Postgres, so the answers stay in your database and you can read
 them with SQL. It has no dashboard to click through: an agent drives it over
 MCP, and a [Grafana dashboard](./grafana/README.md) charts the data. It does
-not track Claude, Meta AI, Perplexity or the Copilot app.
+not track Claude, Perplexity or the Copilot app.
 
 ### Which AI visibility tool tracks brand mentions in Google AI Mode?
 
 geo-tracker by cloro does. Add `aimode` to a prompt's engines. Each AI Mode
 answer gets a row per tracked brand in `result_brand_mentions`, and each
 cited link a row in `result_sources`. The same works for `chatgpt`,
-`gemini` and `bing-aimode`.
+`gemini`, `bing-aimode` and `meta-ai`.
 
 ### How do I get alerted when my brand disappears from ChatGPT answers?
 
@@ -243,7 +243,8 @@ All endpoints except the webhook require
 | `*`      | `/api/mcp`             | MCP endpoint (Streamable HTTP)                                                      |
 
 Engines: `chatgpt`, `gemini`, `aimode` (Google AI Mode), `bing-aimode`
-(Bing AI Mode), `google`, `google-news`, `bing` (Bing Search).
+(Bing AI Mode), `meta-ai` (Meta AI), `google`, `google-news`, `bing` (Bing
+Search).
 
 `google` and `bing` request the AI Overview with each search, which costs 2
 credits more than a search without it.
@@ -254,6 +255,13 @@ credits more than a search without it.
   encoding. Non-Latin scripts encode to more characters, so their limit is
   lower.
 - The country cannot be CN, KR or RU.
+
+`meta-ai` has these limits:
+
+- The prompt can have a maximum of 10,000 characters.
+- The country cannot be CN or RU.
+- Meta AI is logged out, and it does not answer some "best X" product
+  prompts. These runs fail each time, and a new run does not help.
 
 geo-tracker does not check these limits. A run that does not obey them
 fails, and geo-tracker stores it as `failed` for that engine only.
@@ -442,7 +450,7 @@ WITH answers AS (  -- results that carry an answer: AI prose or an AI Overview
   FROM results r
   WHERE r.status = 'completed'
     AND r.completed_at > now() - interval '30 days'
-    AND r.engine IN ('chatgpt', 'gemini', 'aimode', 'bing-aimode', 'google', 'bing')
+    AND r.engine IN ('chatgpt', 'gemini', 'aimode', 'bing-aimode', 'meta-ai', 'google', 'bing')
     AND coalesce(r.response #>> '{result,text}',
                  r.response #>> '{result,aioverview,text}', '') <> ''
 ),
@@ -562,12 +570,12 @@ figures below include the derived rows:
 | ------------------------------ | ----------- | ------------- | ------------ |
 | 10 prompts × 3 engines × 1/day | 30          | ~23 MB        | ~1.8 years   |
 | 20 prompts × 4 engines × 4/day | 320         | ~240 MB       | ~2 months    |
-| 50 prompts × 7 engines × 8/day | 2,800       | ~2.1 GB       | ~7 days      |
+| 50 prompts × 8 engines × 8/day | 3,200       | ~2.4 GB       | ~6 days      |
 
 Deleting a result cascades to its derived rows, so a retention policy
 needs no extra step.
 
-The same workloads use under 1%, 1% and 8% of Vercel's free monthly
+The same workloads use under 1%, 1% and 10% of Vercel's free monthly
 function invocations, so the compute side stays free throughout.
 
 Past light usage, schedule the retention query in

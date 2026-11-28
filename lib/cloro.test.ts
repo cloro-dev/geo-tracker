@@ -60,6 +60,15 @@ describe("submitTask", () => {
     });
   });
 
+  it("posts a Meta AI task with a prompt, not a query", async () => {
+    fetchMock.mockResolvedValue(ok({ task: { id: "task_4" } }));
+    await submitTask("meta-ai", "who sells CRMs?", "DE");
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      taskType: "META_AI",
+      payload: { prompt: "who sells CRMs?", country: "DE" },
+    });
+  });
+
   it("omits the webhook when there is no public URL", async () => {
     fetchMock.mockResolvedValue(ok({ task: { id: "task_2" } }));
     await submitTask("google", "crm tools", "US");
