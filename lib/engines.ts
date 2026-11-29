@@ -7,6 +7,7 @@ export const ENGINES = [
   "google",
   "google-news",
   "bing",
+  "meta-ai",
 ] as const;
 
 export type Engine = (typeof ENGINES)[number];
@@ -28,6 +29,7 @@ const TASK_TYPES: Record<Engine, string> = {
   google: "GOOGLE",
   "google-news": "GOOGLE_NEWS",
   bing: "BING",
+  "meta-ai": "META_AI",
 };
 
 // The search engines take a `query` field; AI engines take `prompt`.

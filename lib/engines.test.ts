@@ -13,12 +13,18 @@ describe("toTaskType", () => {
     expect(toTaskType("google-news")).toBe("GOOGLE_NEWS");
     expect(toTaskType("bing-aimode")).toBe("BING_AIMODE");
     expect(toTaskType("bing")).toBe("BING");
+    expect(toTaskType("meta-ai")).toBe("META_AI");
   });
 });
 
 describe("buildPayload", () => {
   it("sends `prompt` to the AI engines", () => {
-    for (const engine of ["chatgpt", "aimode", "bing-aimode"] as const) {
+    for (const engine of [
+      "chatgpt",
+      "aimode",
+      "bing-aimode",
+      "meta-ai",
+    ] as const) {
       expect(buildPayload(engine, "who sells CRMs?", "US")).toEqual({
         prompt: "who sells CRMs?",
         country: "US",
@@ -61,6 +67,7 @@ describe("isEngine", () => {
     expect(isEngine("gemini")).toBe(true);
     expect(isEngine("bing-aimode")).toBe(true);
     expect(isEngine("bing")).toBe(true);
+    expect(isEngine("meta-ai")).toBe(true);
     expect(isEngine("bing-search")).toBe(false);
     expect(isEngine("grok")).toBe(false);
     expect(isEngine("copilot")).toBe(false);

@@ -65,6 +65,7 @@ const ENGINES = [
   "gemini",
   "aimode",
   "bing-aimode",
+  "meta-ai",
   "google",
   "bing",
 ];
@@ -99,6 +100,7 @@ const MENTION_RATE = {
   gemini: { Acme: 0.3, Globex: 0.75, Initech: 0.15, Umbrella: 0 },
   aimode: { Acme: 0.4, Globex: 0.6, Initech: 0.25, Umbrella: 0 },
   "bing-aimode": { Acme: 0.35, Globex: 0.5, Initech: 0.3, Umbrella: 0 },
+  "meta-ai": { Acme: 0.45, Globex: 0.65, Initech: 0.1, Umbrella: 0 },
   // Google and Bing write prose only when an AI Overview was served.
   google: { Acme: 0.25, Globex: 0.4, Initech: 0.1, Umbrella: 0 },
   bing: { Acme: 0.2, Globex: 0.35, Initech: 0.15, Umbrella: 0 },
@@ -212,9 +214,9 @@ function buildResponse(engine, query, named, alsoCited, promptIndex) {
           label: source.label,
           domain: new URL(source.url).hostname,
         })),
-        // Only ChatGPT reports what it searched. Gemini, Google AI Mode and
-        // Bing AI Mode report nothing at all, so a panel that pooled them
-        // would quietly under-count.
+        // Only ChatGPT reports what it searched. Gemini, Google AI Mode,
+        // Bing AI Mode and Meta AI report nothing at all, so a panel that
+        // pooled them would quietly under-count.
         ...(engine === "chatgpt" ? { searchQueries: fanOut.issued } : {}),
       },
     };
