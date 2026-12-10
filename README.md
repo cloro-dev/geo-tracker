@@ -30,13 +30,13 @@ configures the prompts, triggers the runs and reads the answers itself:
 That one sentence is a `create_prompt` call, a `run_prompt` call and a
 `get_results` call. You never touch a form.
 
-- **Agent-ready** — one MCP endpoint exposes read _and_ write: an agent can
+- **Agent-ready.** One MCP endpoint exposes read _and_ write: an agent can
   add prompts, run them and query the answers without a human in the loop.
-- **Your data, queryable** — plain Postgres, so an agent can also read it
+- **Your data, queryable.** It is plain Postgres, so an agent can also read it
   with SQL, and the [Grafana starter](./grafana/README.md) charts it.
-- **$0 to run** — fits in Vercel's free tier, database included, until the
+- **$0 to run.** It fits in Vercel's free tier, database included, until the
   derived tables outgrow it (see [Data & retention](#data--retention)).
-- **Fully async** — scrapes are submitted as
+- **Fully async.** Scrapes are submitted as
   [cloro async tasks](https://cloro.dev/docs) and results come back by
   webhook, so no serverless function ever waits on a scrape.
 
@@ -116,7 +116,7 @@ practical limit: about 25 KB per engine per run. The
 ### 1. Get a cloro API key
 
 Sign up at [cloro.dev](https://cloro.dev) and copy your API key. This is the
-only paid part — it pays for the scrapes.
+only paid part: it pays for the scrapes.
 
 ### 2. Generate one secret
 
@@ -145,7 +145,7 @@ deploys. Vercel asks for four things, in this order:
 | **Add Environment Vars**   | Fill the two values from the table below.                                                                               |
 | **Deploy**                 | Click it. The build creates your tables and goes live in about a minute.                                                |
 
-You are **not** asked for a database URL — Vercel's default Postgres sets
+You are **not** asked for a database URL. Vercel's default Postgres sets
 `DATABASE_URL` for you, already pooled.
 
 What to paste into the two fields:
@@ -155,13 +155,13 @@ What to paste into the two fields:
 | `CLORO_API_KEY` | Your key from step 1 (starts with `sk_live_`) |
 | `CRON_SECRET`   | The secret from step 2                        |
 
-That's it — the two tables (`prompts`, `results`) are created during the
+That's it. The two tables (`prompts`, `results`) are created during the
 build, so the app is ready the moment the deploy finishes. There is
 nothing to install locally.
 
 ### 4. Connect your agent
 
-Point an MCP client at the deployment — this is the intended way to use it:
+Point an MCP client at the deployment (this is the intended way to use it):
 
 ```bash
 claude mcp add --transport http geo-tracker \
@@ -179,7 +179,7 @@ The agent calls `create_prompt`, then `run_prompt`, then `get_results`.
 Results land in your database via webhook as each scrape finishes,
 typically within a minute.
 
-See [MCP](#mcp--the-agent-interface) for every tool and for Claude Desktop
+See [MCP](#mcp-the-agent-interface) for every tool and for Claude Desktop
 and Cursor configuration.
 
 ### 5. Or drive it with plain HTTP
@@ -211,7 +211,7 @@ curl -X POST https://<your-app>.vercel.app/api/prompts/<id>/run \
 
 | Variable               | Required | Purpose                                                                                                           |
 | ---------------------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
-| `CLORO_API_KEY`        | yes      | Your cloro API key — pays for the scrapes                                                                         |
+| `CLORO_API_KEY`        | yes      | Your cloro API key, which pays for the scrapes                                                                    |
 | `DATABASE_URL`         | yes      | Postgres connection string. Set for you by Vercel's database; supply it yourself only on other hosts              |
 | `CRON_SECRET`          | yes      | The one secret: bearer token for the REST API and MCP, sent automatically by Vercel Cron, seeds the webhook token |
 | `APP_API_KEY`          | no       | Set only if you want the API token to differ from the cron secret; replaces `CRON_SECRET` for REST and MCP auth   |
@@ -222,7 +222,7 @@ curl -X POST https://<your-app>.vercel.app/api/prompts/<id>/run \
 ## API
 
 All endpoints except the webhook require
-`Authorization: Bearer <CRON_SECRET>` — your secret from step 2.
+`Authorization: Bearer <CRON_SECRET>` (your secret from step 2).
 
 | Method   | Path                   | Description                                                                         |
 | -------- | ---------------------- | ----------------------------------------------------------------------------------- |
@@ -238,8 +238,8 @@ All endpoints except the webhook require
 | `GET`    | `/api/brands/:id`      | Get one brand                                                                       |
 | `PATCH`  | `/api/brands/:id`      | Update any subset of the brand fields                                               |
 | `DELETE` | `/api/brands/:id`      | Delete a brand and (cascade) its mention rows                                       |
-| `GET`    | `/api/cron`            | Scheduler tick — same bearer token                                                  |
-| `POST`   | `/api/webhook`         | cloro result callback — auth via token in the callback URL                          |
+| `GET`    | `/api/cron`            | Scheduler tick (same bearer token)                                                  |
+| `POST`   | `/api/webhook`         | cloro result callback: auth via token in the callback URL                           |
 | `*`      | `/api/mcp`             | MCP endpoint (Streamable HTTP)                                                      |
 
 Engines: `chatgpt`, `gemini`, `aimode` (Google AI Mode), `bing-aimode`
@@ -280,7 +280,7 @@ lists one of them skips it. Old results stay readable: `engine=copilot`,
 `limit` (default 50, max 200). The raw `response` payload is omitted from
 lists; add `include=response` to get it.
 
-## MCP — the agent interface
+## MCP: the agent interface
 
 The MCP endpoint is the primary way to use geo-tracker. It is not a
 read-only reporting layer: an agent can create prompts, trigger runs and
@@ -308,7 +308,7 @@ Things worth asking an agent once it is connected:
 - "Which of our pages get cited in AI answers, and which never do?"
 
 Because the answers are stored as raw payloads, the agent does the
-analysis — geo-tracker only guarantees the data is there, complete and
+analysis, and geo-tracker only guarantees the data is there, complete and
 timestamped.
 
 Claude Code:
@@ -333,26 +333,26 @@ Claude Desktop / Cursor (`mcpServers` config):
 ```
 
 Transport is Streamable HTTP, and the bearer token is the same secret the
-REST API uses. Any MCP-capable client works — Claude Code, Claude Desktop,
+REST API uses. Any MCP-capable client works: Claude Code, Claude Desktop,
 Cursor, or your own agent built on an SDK.
 
 ## Scheduling
 
 Each prompt has a `runsPerDay` (1–24). A prompt is _due_ when its last run
 is at least `24h / runsPerDay` ago. `GET /api/cron` submits everything due
-and is safe to call as often as you like — effective granularity is simply
+and is safe to call as often as you like. Effective granularity is simply
 how often something calls it:
 
 1. **Vercel Cron** (built in, zero setup): `vercel.json` schedules a daily
-   tick. On the Hobby plan that's the limit — every prompt runs at least
+   tick. On the Hobby plan that's the limit: every prompt runs at least
    once a day.
 2. **GitHub Actions** (free, hourly): the included
    [`tick.yml`](./.github/workflows/tick.yml) workflow curls `/api/cron`
    every hour. Set the `TRACKER_URL` repository variable and `CRON_SECRET`
    secret to activate it.
-3. **Any scheduler** — e.g. [cron-job.org](https://cron-job.org):
+3. **Any scheduler** (e.g. [cron-job.org](https://cron-job.org)):
    `GET https://<your-app>.vercel.app/api/cron` with header
-   `Authorization: Bearer <CRON_SECRET>` — your secret from step 2.
+   `Authorization: Bearer <CRON_SECRET>`, using your secret from step 2.
 
 The same tick also sweeps: pending results whose webhook was missed are
 polled from the cloro API and backfilled, so nothing is lost if a webhook
@@ -370,15 +370,15 @@ curl -X POST https://<your-app>.vercel.app/api/brands \
   -d '{"name":"Acme","aliases":["Acme Corp"],"domains":["acme.io"],"isOwn":true}'
 ```
 
-- `result_sources` — one row per link an engine returned, tagged by where
+- `result_sources`: one row per link an engine returned, tagged by where
   it came from (`source`, `citation_pill`, `organic`, `ad`, …). This is
   the "which pages get cited" question.
-- `result_brand_mentions` — one row per answer per brand, including the
+- `result_brand_mentions`: one row per answer per brand, including the
   brands that were **not** named. That is what makes share of voice
   computable: a brand at 0% has rows saying so, rather than being absent.
 
 Being **named** in the prose and being **cited** as a link are stored
-separately, because they are different outcomes — an answer can recommend
+separately, because they are different outcomes. An answer can recommend
 you without linking you, or link you without naming you.
 
 Adding or editing a brand re-scores every answer already stored, so a
@@ -387,7 +387,7 @@ work happens in the scheduler tick, a batch at a time; the API response
 tells you how many results are queued.
 
 **A deployment with history takes a while to catch up.** The tick derives
-250 results, and Vercel's Hobby plan runs one cron a day — so re-deriving
+250 results, and Vercel's Hobby plan runs one cron a day, so re-deriving
 a year of answers would take months of ticks. Two ways round it, and the
 tick is idempotent so either is safe:
 
@@ -417,7 +417,7 @@ To watch a competitor without tracking it, add its name to
 
 Names there that turn up in answers, and that you are not tracking,
 surface as a shortlist worth adding. The file ships with fictional
-placeholders to replace — geo-tracker does not guess who competes with
+placeholders to replace: geo-tracker does not guess who competes with
 you, and it cannot find a brand nobody wrote down.
 
 Nothing here scores or ranks an answer. It records whether a name is
@@ -517,7 +517,7 @@ at the median, and the two days' brand lists had a median Jaccard overlap of
 ## Grafana
 
 A ready-made dashboard (run volume, success rate, credits burn, failures)
-lives in [`grafana/`](./grafana/README.md) — point Grafana Cloud's free
+lives in [`grafana/`](./grafana/README.md). Point Grafana Cloud's free
 tier at your Postgres and import one JSON file.
 
 Grafana runs outside Vercel: it is a long-running server, and Vercel hosts
@@ -542,10 +542,10 @@ pnpm dev
 Trigger a tick: `curl -H "Authorization: Bearer $CRON_SECRET" localhost:3000/api/cron`.
 
 Changing the schema? Edit `lib/db/schema.ts`, run `pnpm db:generate` to
-write a new migration into `drizzle/`, and commit it — deployments apply
+write a new migration into `drizzle/`, and commit it. Deployments apply
 pending migrations automatically.
 
-Webhooks can't reach localhost — locally, results are picked up by the
+Webhooks can't reach localhost. Locally, results are picked up by the
 polling sweep on the next cron tick (pending rows older than 10 minutes),
 so just hit `/api/cron` again after a scrape completes.
 
@@ -553,7 +553,7 @@ so just hit `/api/cron` again after a scrape completes.
 
 Two tables hold what you asked and what came back: `prompts` and
 `results`. Each run stores one row per engine with the full raw cloro
-response as `jsonb` — measured at **10–30 KB per row**, so budget roughly
+response as `jsonb` (measured at **10–30 KB per row**), so budget roughly
 20 KB per engine per run.
 
 Four more are derived from those responses by the scheduler tick
@@ -579,7 +579,7 @@ The same workloads use under 1%, 1% and 10% of Vercel's free monthly
 function invocations, so the compute side stays free throughout.
 
 Past light usage, schedule the retention query in
-[`grafana/queries.sql`](./grafana/queries.sql) — deleting results older
+[`grafana/queries.sql`](./grafana/queries.sql). Deleting results older
 than 90 days keeps any of these workloads inside the free tier
 indefinitely.
 
