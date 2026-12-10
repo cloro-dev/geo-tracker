@@ -7,7 +7,7 @@ _use_ a running deployment instead, read the MCP section of the
 ## What this is
 
 geo-tracker schedules prompts against AI engines through the
-[cloro API](https://cloro.dev), and stores every answer in Postgres. It is
+[cloro API](https://cloro.com), and stores every answer in Postgres. It is
 a Next.js app with route handlers only: there are no pages and no UI.
 Clients are agents (MCP) and scripts (REST).
 

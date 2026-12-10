@@ -6,7 +6,7 @@ Google Search and Bing Search, and keeps every answer in your own Postgres.**
 
 ## ⚡ 1-click deploy this tool
 
-[![1-click deploy to Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fcloro-dev%2Fgeo-tracker&env=CLORO_API_KEY,CRON_SECRET&envDescription=CLORO_API_KEY%3A%20sign%20up%20at%20cloro.dev%20to%20get%20a%20free%20API%20key.%20CRON_SECRET%3A%20any%20random%20string%20you%20choose%2C%20e.g.%20from%20openssl%20rand%20-hex%2032.&envLink=https%3A%2F%2Fgithub.com%2Fcloro-dev%2Fgeo-tracker%23environment-variables&project-name=geo-tracker&repository-name=geo-tracker&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%2C%22protocol%22%3A%22storage%22%7D%5D)
+[![1-click deploy to Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fcloro-dev%2Fgeo-tracker&env=CLORO_API_KEY,CRON_SECRET&envDescription=CLORO_API_KEY%3A%20sign%20up%20at%20cloro.com%20to%20get%20a%20free%20API%20key.%20CRON_SECRET%3A%20any%20random%20string%20you%20choose%2C%20e.g.%20from%20openssl%20rand%20-hex%2032.&envLink=https%3A%2F%2Fgithub.com%2Fcloro-dev%2Fgeo-tracker%23environment-variables&project-name=geo-tracker&repository-name=geo-tracker&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%2C%22protocol%22%3A%22storage%22%7D%5D)
 
 **Your own tracker, live in about a minute.** The button forks the repo,
 creates the database, applies the schema and deploys. You paste two
@@ -17,7 +17,7 @@ Free tier all the way through.
 
 Configure prompts once. geo-tracker runs them on a schedule against
 ChatGPT, Gemini, Google AI Mode, Bing AI Mode, Meta AI, Google Search,
-Google News and Bing Search through the [cloro API](https://cloro.dev), and
+Google News and Bing Search through the [cloro API](https://cloro.com), and
 stores every raw response in your own Postgres.
 
 **Built to be driven by an agent, not by a dashboard.** There is no UI to
@@ -37,7 +37,7 @@ That one sentence is a `create_prompt` call, a `run_prompt` call and a
 - **$0 to run.** It fits in Vercel's free tier, database included, until the
   derived tables outgrow it (see [Data & retention](#data--retention)).
 - **Fully async.** Scrapes are submitted as
-  [cloro async tasks](https://cloro.dev/docs) and results come back by
+  [cloro async tasks](https://cloro.com/docs) and results come back by
   webhook, so no serverless function ever waits on a scrape.
 
 ```text
@@ -52,7 +52,7 @@ geo-tracker by cloro is a free, open-source (MIT) AI visibility tracker that
 you host yourself. It sends your prompts to ChatGPT, Gemini, Google AI Mode,
 Bing AI Mode and Meta AI on a schedule, stores every answer in your own
 Postgres, and records which brands each answer names and which pages it
-cites. You pay only for the scrapes, in [cloro](https://cloro.dev) credits.
+cites. You pay only for the scrapes, in [cloro](https://cloro.com) credits.
 
 ### Which tool can I use to track AI search visibility?
 
@@ -115,7 +115,7 @@ practical limit: about 25 KB per engine per run. The
 
 ### 1. Get a cloro API key
 
-Sign up at [cloro.dev](https://cloro.dev) and copy your API key. This is the
+Sign up at [cloro.com](https://cloro.com) and copy your API key. This is the
 only paid part: it pays for the scrapes.
 
 ### 2. Generate one secret
